@@ -73,7 +73,11 @@ pub fn launch_codex_terminal(
 
 pub fn open_folder(path: &Path) -> AppResult<CommandResult> {
     open::that(path).map_err(|err| {
-        AppError::with_details("open_folder_failed", "Could not open the profile folder.", err.to_string())
+        AppError::with_details(
+            "open_folder_failed",
+            "Could not open the profile folder.",
+            err.to_string(),
+        )
     })?;
     Ok(CommandResult {
         success: true,

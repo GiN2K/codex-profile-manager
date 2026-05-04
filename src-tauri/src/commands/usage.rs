@@ -40,9 +40,9 @@ pub async fn refresh_usage(app: AppHandle, id: String) -> AppResult<UsageSnapsho
 pub async fn refresh_all_usage(app: AppHandle) -> AppResult<Vec<Profile>> {
     let profiles = load_profiles(&app)?;
     for chunk in profiles.chunks(2) {
-        let futures = chunk.iter().map(|profile| {
-            fetch_and_store_profile_usage(app.clone(), profile.id.clone())
-        });
+        let futures = chunk
+            .iter()
+            .map(|profile| fetch_and_store_profile_usage(app.clone(), profile.id.clone()));
         futures::future::join_all(futures).await;
     }
     load_profiles(&app)
@@ -89,7 +89,10 @@ pub async fn fetch_usage_for_profile(
         }
     }
     Err(last_error.unwrap_or_else(|| {
-        AppError::new("usage_unavailable", "Usage data is unavailable for this profile.")
+        AppError::new(
+            "usage_unavailable",
+            "Usage data is unavailable for this profile.",
+        )
     }))
 }
 
@@ -247,9 +250,7 @@ fn normalize_window(value: &Value, fallback_label: &str) -> Option<UsageWindow> 
     let used = number(value, &["used_percent", "usedPercent"]);
     let seconds = int(value, &["limit_window_seconds", "limitWindowSeconds"])
         .or_else(|| int(value, &["window_seconds", "windowSeconds"]))
-        .or_else(|| {
-            int(value, &["window_minutes", "windowMinutes"]).map(|minutes| minutes * 60)
-        });
+        .or_else(|| int(value, &["window_minutes", "windowMinutes"]).map(|minutes| minutes * 60));
     let reset_at = int(value, &["reset_at", "resetAt", "resets_at", "resetsAt"]);
     Some(UsageWindow {
         used_percent: used.map(clamp_percent),
@@ -265,14 +266,12 @@ fn normalize_credits(value: &Value) -> Option<CreditsSnapshot> {
     Some(CreditsSnapshot {
         has_credits: bool_value(value, &["has_credits", "hasCredits"]),
         unlimited: bool_value(value, &["unlimited"]),
-        balance: value
-            .get("balance")
-            .and_then(|balance| {
-                balance
-                    .as_str()
-                    .map(ToString::to_string)
-                    .or_else(|| balance.as_f64().map(|number| number.to_string()))
-            }),
+        balance: value.get("balance").and_then(|balance| {
+            balance
+                .as_str()
+                .map(ToString::to_string)
+                .or_else(|| balance.as_f64().map(|number| number.to_string()))
+        }),
     })
 }
 
@@ -352,7 +351,10 @@ mod tests {
         });
         let snapshot = normalize_usage_response(value, false).unwrap();
         assert_eq!(snapshot.plan_type.as_deref(), Some("plus"));
-        assert_eq!(snapshot.primary_window.unwrap().remaining_percent, Some(58.0));
+        assert_eq!(
+            snapshot.primary_window.unwrap().remaining_percent,
+            Some(58.0)
+        );
         assert_eq!(snapshot.secondary_window.unwrap().label, "weekly");
         assert_eq!(snapshot.credits.unwrap().balance.as_deref(), Some("9.99"));
     }

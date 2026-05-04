@@ -27,7 +27,8 @@ pub fn delete_profile(app: AppHandle, id: String) -> AppResult<CommandResult> {
     delete_profile_record(&app, &id)?;
     Ok(CommandResult {
         success: true,
-        message: "Profile deleted, including its local codex-home and cached credentials.".to_string(),
+        message: "Profile deleted, including its local codex-home and cached credentials."
+            .to_string(),
         command: None,
         details: None,
     })

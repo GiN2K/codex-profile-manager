@@ -10,10 +10,13 @@ use crate::errors::{AppError, AppResult};
 use crate::models::{Profile, ProfileInput, Settings};
 
 pub fn app_data_dir(app: &AppHandle) -> AppResult<PathBuf> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|err| AppError::with_details("path_error", "Could not resolve app data directory.", err.to_string()))?;
+    let dir = app.path().app_data_dir().map_err(|err| {
+        AppError::with_details(
+            "path_error",
+            "Could not resolve app data directory.",
+            err.to_string(),
+        )
+    })?;
     fs::create_dir_all(dir.join("profiles"))?;
     Ok(dir)
 }
@@ -205,7 +208,11 @@ mod tests {
         };
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("profiles.json");
-        fs::write(&path, serde_json::to_string_pretty(&vec![profile.clone()]).unwrap()).unwrap();
+        fs::write(
+            &path,
+            serde_json::to_string_pretty(&vec![profile.clone()]).unwrap(),
+        )
+        .unwrap();
         let loaded: Vec<crate::models::Profile> =
             serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
         assert_eq!(loaded[0].id, profile.id);
