@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+target/
+src-tauri/target/
+
+# Tauri / local development
+.tauri/
+*.log
+
+# Codex Profile Manager local state and credentials
+profiles/
+profiles.json
+settings.json
+auth.json
+**/auth.json
+**/codex-home/logs/
+**/codex-home/history.jsonl
+**/codex-home/cache/
+**/codex-home/caches/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
